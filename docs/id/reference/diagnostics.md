@@ -134,23 +134,30 @@ Tidak tersedia di NativeAOT. Melengkapi, tidak menggantikan, `IL2xxx` dan `IL3xx
 app.MapGet("/a", () => new Plain());         // CURE3002: Plain adalah class
 app.MapGet("/b", () => new { Id = 1 });      // CURE3002: objek anonim
 app.MapGet("/c", () => TimeSpan.Zero);       // CURE3002: bukan tipe bawaan yang terdaftar
+app.MapGet("/f", () => Results.Ok(new Plain()));  // CURE3002: sama, di dalam sebuah hasil
 app.MapGet("/d", () => new Item("x"));       // aman: Item adalah record
 app.MapGet("/e", () => 42);                  // aman
 ```
 
-Kode seperti ini lolos build, jalan saat pengembangan, dan lolos publish. Lalu biner NativeAOT menjawab
-500, dan bukan hanya di endpoint itu: di semua endpoint. Karena itu ia error di ketiga profil.
+Tanpa aturan ini kode seperti itu lolos build dan publish, lalu biner NativeAOT menjawab 500. Karena itu ia
+error di ketiga profil.
 
 Yang boleh dikembalikan endpoint, atau dibaca lewat `[FromBody]`:
 
 - setiap `record` di proyek yang tidak generik, private, protected, atau file-local;
 - `string`, `bool`, `int`, `long`, `double`, `decimal`, `Guid`, `DateTime`, `DateTimeOffset`;
 - larik, `List<T>`, atau `IEnumerable<T>` dari semua di atas, dan `Dictionary<string, string>`;
-- objek hasil seperti `TypedResults.Ok(item)`, bila isinya ada di daftar ini.
+- objek hasil seperti `Results.Ok(item)` atau `TypedResults.Ok(item)`, bila isinya ada di daftar ini;
+- `ProblemDetails` dan `HttpValidationProblemDetails`, yang ditulis `Results.Problem` dan validasi bawaan .NET;
+- tipe yang kamu daftarkan sendiri dengan `[JsonSerializable(typeof(T))]` di context JSON dalam proyek.
 
 Selain itu: bungkus dalam record. Aturan ini hanya jalan di proyek yang memakai `CureApp`. Ia tidak
-melihat nilai yang dioper sebagai `object`, seperti `Results.Ok(value)`; kasus itu ditangkap `cure smoke`.
-Bila kamu mendaftarkan tipe sendiri lewat `CureJsonContext` parsial, bungkam aturan ini di baris itu.
+bisa menilai variabel yang tipenya memang `object`. Endpoint seperti itu menjawab 500, dan itu sudah terjadi di
+`cure dev`: proyek API memakai aturan JSON milik program native selama dikembangkan. `cure smoke` tidak
+menangkapnya, karena ia hanya memanggil `/health/live`.
+
+Program yang tidak pernah dikirim sebagai NativeAOT bisa kembali ke perilaku .NET biasa dengan
+`<JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>`.
 
 ## Kepemilikan (eksperimental, mati secara default)
 

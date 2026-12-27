@@ -134,23 +134,30 @@ Not available under NativeAOT. It complements, and does not replace, the SDK's `
 app.MapGet("/a", () => new Plain());         // CURE3002: Plain is a class
 app.MapGet("/b", () => new { Id = 1 });      // CURE3002: anonymous object
 app.MapGet("/c", () => TimeSpan.Zero);       // CURE3002: not a registered built-in type
+app.MapGet("/f", () => Results.Ok(new Plain()));  // CURE3002: the same, inside a result
 app.MapGet("/d", () => new Item("x"));       // fine: Item is a record
 app.MapGet("/e", () => 42);                  // fine
 ```
 
-Such code builds, runs in development, and publishes. Then the NativeAOT binary answers 500, and not
-only on that endpoint: on every endpoint. So it is an error in all three profiles.
+Without this rule such code builds and publishes, and then the NativeAOT binary answers 500. So it is an
+error in all three profiles.
 
 What an endpoint may return, or read with `[FromBody]`:
 
 - any `record` of the project that is not generic, private, protected, or file-local;
 - `string`, `bool`, `int`, `long`, `double`, `decimal`, `Guid`, `DateTime`, `DateTimeOffset`;
 - an array, `List<T>`, or `IEnumerable<T>` of any of the above, and `Dictionary<string, string>`;
-- a result object such as `TypedResults.Ok(item)`, when what it carries is in this list.
+- a result object such as `Results.Ok(item)` or `TypedResults.Ok(item)`, when what it carries is in this list;
+- `ProblemDetails` and `HttpValidationProblemDetails`, which `Results.Problem` and .NET's own validation write;
+- a type you registered yourself with `[JsonSerializable(typeof(T))]` on a JSON context in the project.
 
-Anything else: put it in a record. The rule runs only in projects that use `CureApp`. It does not see
-a value passed as `object`, as in `Results.Ok(value)`; `cure smoke` is what catches that case.
-If you register a type yourself in a partial `CureJsonContext`, silence the rule for that line.
+Anything else: put it in a record. The rule runs only in projects that use `CureApp`. It cannot
+judge a variable whose own type is `object`. Such an endpoint answers 500, and it does so in `cure dev` already:
+an API project follows the JSON rules of the native program while you develop. `cure smoke` does not catch
+it, because it only asks for `/health/live`.
+
+A program that never ships as NativeAOT can go back to the usual .NET behaviour with
+`<JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>`.
 
 ## Ownership (experimental, off by default)
 

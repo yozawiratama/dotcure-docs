@@ -9,7 +9,7 @@ cure <command> [options]
 | `cure new [api\|worker\|console] [name]` | Create a new project that builds straight away. At a terminal, a kind or name you leave out is asked for. `--no-autoimport` creates it with AutoImport off. `--web svelte` or `--web react` adds a [front end](/reference/web) to an api |
 | `cure generate <kind> <name>` | Create the files of a feature in their place: `model`, `service`, `endpoint`, `worker`, `command`, or `feature` for all that fits. Short: `cure g`. Never changes an existing file. See [Creating a feature](/tutorial/generate). `--dry-run` writes nothing |
 | `cure upgrade` | Give an older project the `cure/` folder of this version; the old one is kept. See [`cure upgrade`](#cure-upgrade) |
-| `cure add [name\|package-id][@version]` | Add a NuGet package. A short name (`Sqlite`) comes from the list that ships with this `cure` version and is printed with its package id; a name with a dot is used as written; a short name not on the list is refused, not sent to NuGet. `--id` takes a name as an exact package id. At a terminal, `cure add` without a name shows the short names to pick from |
+| `cure add [name\|package-id][@version]` | Add a NuGet package. A short name (`Sqlite`) comes from the list that ships with this `cure` version and is printed with its package id; a name with a dot is used as written; a short name not on the list is refused, not sent to NuGet. Packages that belong to a .NET version (ASP.NET Core, Entity Framework) are added in the newest version for the .NET of your project. `--id` takes a name as an exact package id. At a terminal, `cure add` without a name shows the short names to pick from |
 | `cure list` | Show the packages in this project, read from the project file. `--all` shows every short name this `cure` version knows, marked `[x]` when the project already has the package |
 | `cure map [name]` | Show what the program is made of and who uses what. See [`cure map`](#cure-map) |
 | `cure dev` | Run the application (`dotnet run`). See [`cure dev`](#cure-dev) for the keys |
@@ -213,6 +213,8 @@ Done. Now run 'cure build': newer checks may find something an older cure did no
   records what Cure wrote. In a project without that file they cannot be recognised, only backed up.
 - **Unused code** is refused by `cure publish` from this version on, so an older project may need a clean-up.
   See [Unused code](/reference/diagnostics#unused-code).
+- **JSON in an API project**: `cure dev` now follows the rules of the native program, and a class or an anonymous
+  object inside `Results.Ok(...)` stops the build. See [CURE3002](/reference/diagnostics#cure3002-endpoint-type-not-in-the-json-context).
 - `--dry-run` shows what would change and writes nothing. A second run on an up-to-date project writes nothing.
 - A folder written by a newer `cure`, or a `cure/` that is a link to another place, is refused.
 

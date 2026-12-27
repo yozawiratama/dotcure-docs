@@ -6,8 +6,8 @@ Halaman ini memisahkan yang sudah dibuktikan dari yang belum. Keadaan per 23 Des
 
 | Apa | Bukti |
 |---|---|
-| Build dan tes di Windows dan Linux | 0 peringatan; 422 dari 422 tes lulus di keduanya |
-| Alur CLI ujung-ke-ujung di Windows | 78 dari 78 pemeriksaan, ditambah 20 untuk `cure generate` dan 57 untuk `cure upgrade` |
+| Build dan tes di Windows dan Linux | 0 peringatan; 481 dari 481 tes lulus di keduanya |
+| Alur CLI ujung-ke-ujung di Windows | 80 dari 80 pemeriksaan, ditambah 20 untuk `cure generate` dan 57 untuk `cure upgrade` |
 | Alur publish di Linux (WSL) | 31 dari 31 pemeriksaan |
 | Proyek baru, front end, `cure dev`, `cure generate`, dan `cure upgrade` di Linux (WSL) | 54 dari 54 pemeriksaan, dengan tool yang dipasang dari paketnya |
 | NativeAOT `linux-x64` di lingkungan tanpa .NET | API 12,60 MB dan worker 4,64 MB: `passed-clean` |
@@ -59,8 +59,9 @@ bukan mesin terpisah. Mesin yang sungguh terpisah belum pernah dipakai.
 - **Analyzer berbasis pola.** `CURE1003` dan `CURE2001` heuristik dan tidak mengikuti alur antar-metode.
 - **Context JSON yang dihasilkan mengikuti konvensi, bukan endpoint-mu.** Ia mendaftarkan setiap `record`
   di proyek API dan sembilan tipe bawaan, berikut bentuk larik, `List<T>`, dan `IEnumerable<T>`.
-  Mengembalikan tipe lain dari endpoint adalah error build `CURE3002`. Aturan itu tidak melihat nilai yang
-  dioper sebagai `object` (`Results.Ok(value)`): kasus itu tetap gagal saat jalan, dan ditangkap `cure smoke`.
+  Mengembalikan tipe lain dari endpoint adalah error build `CURE3002`. Itu termasuk nilai di
+  `Results.Ok(...)`. Aturan itu tidak bisa menilai variabel yang tipenya memang `object`: kasus itu menjawab 500,
+  di `cure dev` maupun di program native. `cure smoke` tidak menangkapnya.
   Tipe bawaan menambah sekitar 0,4 MB pada biner API NativeAOT (12,12 → 12,51 MB, win-x64, satu mesin).
 - **Proyek API membutuhkan CLI `cure` saat build**, karena context JSON ditulis sebelum kompilasi.
   Itu termasuk build di CI dan Docker.
@@ -70,7 +71,9 @@ bukan mesin terpisah. Mesin yang sungguh terpisah belum pernah dipakai.
   editor lain ia tetap bergaris bawah sampai `cure build` berikutnya. Ia tidak melihat kode yang ditulis
   source generator, tidak menjangkau tipe bersarang lewat nama pendeknya, dan tidak memakai anggota
   statis milik .NET sendiri. Ia menambah sekitar 1,5–2 detik pada build setelah sumber berubah (diukur pada
-  templat API); build tanpa perubahan melewatinya.
+  templat API); build tanpa perubahan melewatinya. Pada API nyata berisi 50 berkas ia memakai 7–14 detik
+  waktu prosesor bila berkasnya sudah menulis `using` sendiri, dan 13–24 bila ia harus mencari semuanya
+  (28 Desember 2026, mesin sedang sibuk).
 - **Extension VS Code** membutuhkan extension C# untuk IntelliSense dan debug. Peta arsitektur menunjukkan yang
   tertulis di kode, bukan yang didaftarkan sebuah paket saat program jalan.
 - **Bahasa.** Pesan terminal berbahasa Inggris atau Indonesia (`CURE_LANG=id`). Manifest, diagnostik

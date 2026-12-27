@@ -6,8 +6,8 @@ This page separates what has been proven from what has not. State as of 23 Decem
 
 | What | Evidence |
 |---|---|
-| Build and tests on Windows and Linux | 0 warnings; 422 of 422 tests pass on both |
-| End-to-end CLI flow on Windows | 78 of 78 checks, plus 20 for `cure generate` and 57 for `cure upgrade` |
+| Build and tests on Windows and Linux | 0 warnings; 481 of 481 tests pass on both |
+| End-to-end CLI flow on Windows | 80 of 80 checks, plus 20 for `cure generate` and 57 for `cure upgrade` |
 | Publish flow on Linux (WSL) | 31 of 31 checks |
 | New projects, front end, `cure dev`, `cure generate` and `cure upgrade` on Linux (WSL) | 54 of 54 checks, with the tool installed from its package |
 | NativeAOT `linux-x64` in an environment without .NET | API 12.60 MB and worker 4.64 MB: `passed-clean` |
@@ -60,8 +60,9 @@ a separate machine. No truly separate machine has been used.
   across methods.
 - **The generated JSON context follows a convention, not your endpoints.** It registers every `record`
   of an API project and nine built-in types, with their array, `List<T>`, and `IEnumerable<T>` forms.
-  Returning anything else from an endpoint is the build error `CURE3002`. The rule cannot see a value
-  passed as `object` (`Results.Ok(value)`): that still fails at run time, and `cure smoke` catches it.
+  Returning anything else from an endpoint is the build error `CURE3002`. That includes the
+  value given to `Results.Ok(...)`. The rule cannot judge a variable whose own type is `object`: that
+  answers 500, in `cure dev` as well as in the native program. `cure smoke` does not catch it.
   The built-in types add about 0.4 MB to a NativeAOT API binary (12.12 → 12.51 MB, win-x64, one machine).
 - **An API project needs the `cure` CLI at build time**, because the JSON context is written before
   compilation. That includes CI and Docker builds.
@@ -71,7 +72,9 @@ a separate machine. No truly separate machine has been used.
   editors it stays underlined until the next `cure build`. It does not see code written by source
   generators, does not cover nested types by their short name, and does not use static members of .NET
   itself. It adds about 1.5 to 2 seconds to a build after a source change (measured on the API template);
-  a build with nothing changed skips it.
+  a build with nothing changed skips it. On a real API of 50 files it took 7 to 14
+  seconds of processor time when the files had their own `using` lines, and 13 to 24 when it had to find all of
+  them (28 December 2026, on a busy machine).
 - **The VS Code extension** needs the C# extension for IntelliSense and debugging. The architecture map shows
   what is written in the code, not what a package registers while the program runs.
 - **Language.** Terminal messages are English or Indonesian (`CURE_LANG=id`). Manifests, analyzer and

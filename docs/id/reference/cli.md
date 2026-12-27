@@ -9,7 +9,7 @@ cure <command> [options]
 | `cure new [api\|worker\|console] [nama]` | Buat proyek baru yang langsung bisa dibangun. Di terminal, jenis atau nama yang tidak kamu berikan akan ditanyakan. `--no-autoimport` membuatnya dengan AutoImport mati. `--web svelte` atau `--web react` menambah [front end](/id/reference/web) pada api |
 | `cure generate <jenis> <nama>` | Buat berkas sebuah fitur di tempatnya: `model`, `service`, `endpoint`, `worker`, `command`, atau `feature` untuk semua yang cocok. Singkat: `cure g`. Tidak pernah mengubah berkas yang sudah ada. Lihat [Membuat fitur](/id/tutorial/generate). `--dry-run` tidak menulis apa pun |
 | `cure upgrade` | Beri proyek lama folder `cure/` versi ini; yang lama disimpan. Lihat [`cure upgrade`](#cure-upgrade) |
-| `cure add [nama\|id-paket][@versi]` | Tambah paket NuGet. Nama pendek (`Sqlite`) diambil dari daftar yang terbawa bersama `cure` versi ini dan dicetak bersama id paketnya; nama bertitik dipakai apa adanya; nama pendek yang tidak ada di daftar ditolak, tidak dikirim ke NuGet. `--id` memakai nama persis sebagai id paket. Di terminal, `cure add` tanpa nama menampilkan nama pendek untuk dipilih |
+| `cure add [nama\|id-paket][@versi]` | Tambah paket NuGet. Nama pendek (`Sqlite`) diambil dari daftar yang terbawa bersama `cure` versi ini dan dicetak bersama id paketnya; nama bertitik dipakai apa adanya; nama pendek yang tidak ada di daftar ditolak, tidak dikirim ke NuGet. Paket yang terikat pada versi .NET (ASP.NET Core, Entity Framework) ditambahkan dalam versi terbaru untuk .NET proyekmu. `--id` memakai nama persis sebagai id paket. Di terminal, `cure add` tanpa nama menampilkan nama pendek untuk dipilih |
 | `cure list` | Tampilkan paket di proyek ini, dibaca dari berkas proyek. `--all` menampilkan semua nama pendek yang dikenal `cure` versi ini, bertanda `[x]` bila proyek sudah punya paketnya |
 | `cure map [nama]` | Tampilkan isi program dan siapa memakai siapa. Lihat [`cure map`](#cure-map) |
 | `cure dev` | Jalankan aplikasi (`dotnet run`). Tombolnya ada di [`cure dev`](#cure-dev) |
@@ -216,6 +216,8 @@ Selesai. Sekarang jalankan 'cure build': pemeriksaan baru bisa menemukan yang du
   isi yang ditulis Cure. Di proyek tanpa berkas itu, suntingan tidak bisa dikenali, hanya dicadangkan.
 - **Kode yang tidak terpakai** ditolak `cure publish` mulai versi ini, jadi proyek lama mungkin perlu dibersihkan.
   Lihat [Kode tak terpakai](/id/reference/diagnostics#kode-tak-terpakai).
+- **JSON di proyek API**: `cure dev` kini memakai aturan program native, dan class atau objek anonim di dalam
+  `Results.Ok(...)` menghentikan build. Lihat [CURE3002](/id/reference/diagnostics#cure3002-tipe-endpoint-tidak-ada-di-context-json).
 - `--dry-run` menampilkan yang akan berubah tanpa menulis. Dijalankan lagi di proyek yang sudah terbaru, tidak
   ada yang ditulis.
 - Folder yang ditulis `cure` lebih baru, atau `cure/` yang berupa tautan ke tempat lain, ditolak.
