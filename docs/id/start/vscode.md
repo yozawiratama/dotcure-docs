@@ -45,7 +45,7 @@ dibaca penyegaran berikutnya. Proyek dari Cure yang lebih lama perlu
 
 Setiap kali kamu menyimpan, extension menyegarkan yang dibuat Cure: impor, context JSON, dan pendaftaran
 service. Pada uji kami garis merah hilang sekitar 3 detik sesudah menyimpan, tanpa build. Itu proyek kecil.
-Pada API nyata berisi 50 berkas, penyegaran sesudah menyimpan makan 7–11 detik di mesin yang sedang sibuk.
+Pada API nyata berisi 50 berkas, penyegaran sesudah menyimpan makan 2–4 detik (yang pertama sesudah dibuka: 4–9).
 
 | Yang kamu lihat | Artinya |
 |---|---|
