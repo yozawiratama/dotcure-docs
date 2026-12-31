@@ -1,13 +1,13 @@
 # Batas dan yang belum terbukti
 
-Halaman ini memisahkan yang sudah dibuktikan dari yang belum. Keadaan per 23 Desember 2026.
+Halaman ini memisahkan yang sudah dibuktikan dari yang belum. Keadaan per 31 Desember 2026.
 
 ## Sudah terbukti
 
 | Apa | Bukti |
 |---|---|
-| Build dan tes di Windows dan Linux | 0 peringatan; 482 dari 482 tes lulus di keduanya |
-| Alur CLI ujung-ke-ujung di Windows | 80 dari 80 pemeriksaan, ditambah 20 untuk `cure generate` dan 57 untuk `cure upgrade` |
+| Build dan tes di Windows dan Linux | 0 peringatan; 518 dari 518 tes lulus di keduanya |
+| Alur CLI ujung-ke-ujung di Windows | 85 dari 85 pemeriksaan, ditambah 20 untuk `cure generate` dan 57 untuk `cure upgrade` |
 | Alur publish di Linux (WSL) | 31 dari 31 pemeriksaan |
 | Proyek baru, front end, `cure dev`, `cure generate`, dan `cure upgrade` di Linux (WSL) | 54 dari 54 pemeriksaan, dengan tool yang dipasang dari paketnya |
 | NativeAOT `linux-x64` di lingkungan tanpa .NET | API 12,60 MB dan worker 4,64 MB: `passed-clean` |

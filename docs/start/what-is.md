@@ -19,7 +19,7 @@ The logo reads `.CURE`, said "dotcure" the way `.NET` is said "dotnet". This ver
 
 - **The `cure` CLI**: `new`, `dev`, `build`, `test`, `publish`, `smoke`, `doctor`, `diagnostics`.
 - **Three templates**: `api`, `worker`, `console`. All of them pass NativeAOT from the start.
-- **Analyzers**: `CURE1001`–`CURE3002`, plus `CURE4001`–`CURE4003` (experimental, opt-in), included in every project made by `cure new`.
+- **Analyzers**: `CURE1001`–`CURE3002` and `CURE5001`, plus `CURE4001`–`CURE4003` (experimental, opt-in), included in every project made by `cure new`.
 - **Gated publish**: zero `IL2xxx`/`IL3xxx` warnings, or it fails.
 - **A manifest**, `cure-publish.json`, and a size report for every publish.
 - **Libraries**: `Cure.Async` (`TaskScope`, `CureChannel`), `Cure.Memory` (`MemoryBuffer`),

@@ -123,13 +123,14 @@ files are always English.
 
 ## `cure publish`
 
-Four separate axes. An explicit option wins over `--profile`.
+Five separate axes. An explicit option wins over `--profile`.
 
 | Axis | Option | Values | Default |
 |---|---|---|---|
 | Deployment mode | `--mode` | `native`, `self-contained`, `framework-dependent` | `native` |
 | Quality | `--quality` | `dev`, `production`, `strict` | `production` |
 | Optimization | `--opt` | `size`, `balanced`, `speed` | `size` |
+| Processor | `--cpu` | `baseline`, `v3`, `native` | `baseline` |
 | Packaging | `--package` | `dir`, `single-file`, `container` | `dir`; `single-file` for self-contained |
 
 `--profile <name>` is a bundle: `lean-production`, `lean-native`, `lean-self-contained`,
@@ -161,8 +162,27 @@ Small is the default. The sample API, without debug symbols:
 | Self-contained, the default | 13.2 MB | 14.8 MB |
 
 Two API requests were timed with `size` and with `balanced` (`benchmarks/size-vs-balanced`): the medians differed by
-3% or less, in both directions. A program that computes a lot by itself was not measured; try `--opt speed` there.
+3% or less, in both directions.
+Code that calls many small functions does get slower with `size`: see [Fast code](/tutorial/fast-code#the-build-options).
 On Windows, `size` used about 3 MB more memory (30 instead of 27 MB): packed data is unpacked at start.
+
+### `--cpu`
+
+For NativeAOT only. In the other modes the JIT compiles for the processor it runs on, and the option is ignored
+with a warning.
+
+| Value | The program runs on |
+|---|---|
+| `baseline` | every processor .NET supports |
+| `v3` | x64 processors with AVX2, BMI and FMA: Intel since 2013, AMD since 2015. x64 targets only |
+| `native` | processors that support everything this machine's does. Only for a target with the same architecture as this machine |
+
+On a processor that lacks what was asked for, the program stops at startup. That includes a virtual machine that
+hides these features. The manifest records the choice in `instructionSet` and the requirement in
+`abiAssumptions`. Without `--cpu`, `IlcInstructionSet` in the project file still counts.
+
+What it gains depends on the code: `Vector<T>` becomes twice as wide, ordinary loops stay as they were. See
+[Fast code](/tutorial/fast-code).
 
 ## `cure smoke`
 

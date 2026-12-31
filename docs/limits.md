@@ -1,13 +1,13 @@
 # Limits and what is unproven
 
-This page separates what has been proven from what has not. State as of 23 December 2026.
+This page separates what has been proven from what has not. State as of 31 December 2026.
 
 ## Proven
 
 | What | Evidence |
 |---|---|
-| Build and tests on Windows and Linux | 0 warnings; 482 of 482 tests pass on both |
-| End-to-end CLI flow on Windows | 80 of 80 checks, plus 20 for `cure generate` and 57 for `cure upgrade` |
+| Build and tests on Windows and Linux | 0 warnings; 518 of 518 tests pass on both |
+| End-to-end CLI flow on Windows | 85 of 85 checks, plus 20 for `cure generate` and 57 for `cure upgrade` |
 | Publish flow on Linux (WSL) | 31 of 31 checks |
 | New projects, front end, `cure dev`, `cure generate` and `cure upgrade` on Linux (WSL) | 54 of 54 checks, with the tool installed from its package |
 | NativeAOT `linux-x64` in an environment without .NET | API 12.60 MB and worker 4.64 MB: `passed-clean` |

@@ -123,13 +123,14 @@ dihasilkan selalu berbahasa Inggris.
 
 ## `cure publish`
 
-Empat sumbu yang terpisah. Opsi eksplisit menang atas `--profile`.
+Lima sumbu yang terpisah. Opsi eksplisit menang atas `--profile`.
 
 | Sumbu | Opsi | Nilai | Bawaan |
 |---|---|---|---|
 | Mode deploy | `--mode` | `native`, `self-contained`, `framework-dependent` | `native` |
 | Mutu | `--quality` | `dev`, `production`, `strict` | `production` |
 | Optimasi | `--opt` | `size`, `balanced`, `speed` | `size` |
+| Prosesor | `--cpu` | `baseline`, `v3`, `native` | `baseline` |
 | Kemasan | `--package` | `dir`, `single-file`, `container` | `dir`; `single-file` untuk self-contained |
 
 `--profile <nama>` adalah bundel: `lean-production`, `lean-native`, `lean-self-contained`,
@@ -161,8 +162,27 @@ Kecil adalah bawaan. API contoh, tanpa simbol debug:
 | Self-contained, bawaan | 13,2 MB | 14,8 MB |
 
 Dua permintaan API diukur dengan `size` dan `balanced` (`benchmarks/size-vs-balanced`): median keduanya berselisih paling
-besar 3%, ke dua arah. Program yang banyak menghitung sendiri belum diukur; coba `--opt speed` di sana.
+besar 3%, ke dua arah.
+Kode yang memanggil banyak fungsi kecil memang lebih lambat dengan `size`: lihat [Kode cepat](/id/tutorial/fast-code#opsi-build).
 Di Windows, `size` memakai memori sekitar 3 MB lebih banyak (30, bukan 27 MB): data yang dipadatkan dibuka saat start.
+
+### `--cpu`
+
+Hanya untuk NativeAOT. Di mode lain JIT mengompilasi untuk prosesor tempatnya berjalan, dan opsi ini diabaikan
+dengan peringatan.
+
+| Nilai | Program berjalan di |
+|---|---|
+| `baseline` | semua prosesor yang didukung .NET |
+| `v3` | prosesor x64 dengan AVX2, BMI dan FMA: Intel sejak 2013, AMD sejak 2015. Hanya untuk target x64 |
+| `native` | prosesor yang mendukung semua yang didukung mesin ini. Hanya untuk target yang arsitekturnya sama dengan mesin ini |
+
+Di prosesor yang tidak punya fitur yang diminta, program berhenti saat start. Itu termasuk mesin virtual yang
+menyembunyikan fitur itu. Manifest mencatat pilihannya di `instructionSet` dan syaratnya di
+`abiAssumptions`. Tanpa `--cpu`, `IlcInstructionSet` di berkas proyek tetap berlaku.
+
+Untungnya tergantung kode: `Vector<T>` menjadi dua kali lebih lebar, loop biasa tidak berubah. Lihat
+[Kode cepat](/id/tutorial/fast-code).
 
 ## `cure smoke`
 

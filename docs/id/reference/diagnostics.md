@@ -26,6 +26,7 @@ yang lolos belum tentu benar.
 | `CURE2001` | buffer tidak dikembalikan | peringatan | peringatan | error | heuristik |
 | `CURE3001` | kode dinamis | saran | peringatan | error | pasti |
 | `CURE3002` | tipe endpoint tidak ada di context JSON | error | error | error | pasti |
+| `CURE5001` | angka diurutkan lewat delegate | saran | saran | saran | pasti |
 
 ## Kode tak terpakai
 
@@ -127,6 +128,22 @@ Assembly.LoadFrom("plugin.dll");             // CURE3001
 ```
 
 Tidak tersedia di NativeAOT. Melengkapi, tidak menggantikan, `IL2xxx` dan `IL3xxx` dari SDK.
+
+### CURE5001: angka diurutkan lewat delegate
+
+```csharp
+Array.Sort(numbers);                         // CURE5001
+CureSort.Sort(numbers);                      // urutannya sama
+```
+
+Juga `span.Sort()` dan `list.Sort()`, untuk `byte`, `sbyte`, `short`, `ushort`, `char`, `int`, `uint`, `long`,
+`ulong`, `float` dan `double` tanpa comparer. Di program native, .NET memanggil delegate untuk tiap
+perbandingan di sana. `CureSort` ada di folder `cure/` proyek; ikon lampu mengerjakan perubahannya.
+
+Ini saran di semua profil dan tidak pernah menghentikan build: gunanya hanya di tempat yang pengurutannya
+memakan waktu. Untuk data panjang ia meminjam buffer kedua sebesar datanya. Di program yang
+berjalan dengan JIT gunanya sama.
+Lihat [Kode cepat](/id/tutorial/fast-code#mengurutkan-angka).
 
 ### CURE3002: tipe endpoint tidak ada di context JSON
 

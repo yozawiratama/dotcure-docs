@@ -26,6 +26,7 @@ Code that passes is not necessarily correct.
 | `CURE2001` | buffer not returned | warning | warning | error | heuristic |
 | `CURE3001` | dynamic code | suggestion | warning | error | exact |
 | `CURE3002` | endpoint type not in the JSON context | error | error | error | exact |
+| `CURE5001` | numbers sorted through a delegate | suggestion | suggestion | suggestion | exact |
 
 ## Unused code
 
@@ -127,6 +128,22 @@ Assembly.LoadFrom("plugin.dll");             // CURE3001
 ```
 
 Not available under NativeAOT. It complements, and does not replace, the SDK's `IL2xxx` and `IL3xxx`.
+
+### CURE5001: numbers sorted through a delegate
+
+```csharp
+Array.Sort(numbers);                         // CURE5001
+CureSort.Sort(numbers);                      // the same order
+```
+
+Also `span.Sort()` and `list.Sort()`, for `byte`, `sbyte`, `short`, `ushort`, `char`, `int`, `uint`, `long`,
+`ulong`, `float` and `double` without a comparer. In a native program .NET calls a delegate for every
+comparison there. `CureSort` is in the `cure/` folder of the project; the light bulb makes the change.
+
+It is a suggestion in every profile and never stops a build: it matters only where sorting takes time. For
+long data it borrows a second buffer as large as the data. It is just as useful when the program
+runs on the JIT.
+See [Fast code](/tutorial/fast-code#sorting-numbers).
 
 ### CURE3002: endpoint type not in the JSON context
 
