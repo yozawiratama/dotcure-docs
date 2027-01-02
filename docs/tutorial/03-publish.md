@@ -114,9 +114,10 @@ Warnings:
 :::
 
 ::: warning The NU1903 warning
-With an older SDK such as 10.0.103, every NativeAOT publish prints `warning NU1903` about
+With an older SDK such as 10.0.103, every NativeAOT publish stops with exit code 8 and `NU1903` about
 `Microsoft.DotNet.ILCompiler` 10.0.3. It is a NuGet security advisory for a package the SDK brings, not
-for your code. Update the .NET SDK: with 10.0.405 the warning is gone.
+for your code. Update the .NET SDK: with 10.0.405 it is gone. More in
+[Packages with a known security hole](/reference/cli#packages-with-a-known-security-hole).
 :::
 
 ## Read the report

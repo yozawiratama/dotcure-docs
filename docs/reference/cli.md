@@ -141,6 +141,7 @@ Five separate axes. An explicit option wins over `--profile`.
 | `--target <rid>` | **Required.** For example `win-x64`, `linux-x64`, `linux-arm64`, `linux-musl-x64` |
 | `--allow-fallback self-contained` | Allow dropping to self-contained when NativeAOT is not possible. Without it the publish fails |
 | `--cross` | NativeAOT for another OS. Experimental: only `linux-x64` from a Windows x64 host. Downloads the zig link toolchain from NuGet; the project file is not changed |
+| `--glibc <version>` | The glibc on the server, such as `2.36`. A program that needs a newer one is refused with exit code 4. In the project file: `<CureGlibc>2.36</CureGlibc>` |
 | `--ready-to-run` | Startup optimization for the CoreCLR modes. Not for NativeAOT |
 | `--no-trim` | Self-contained: keep all of .NET, for libraries that trimming breaks. Trimming is on by default |
 | `--no-compress` | Self-contained: do not compress the single file |
@@ -243,6 +244,27 @@ A program that builds its own host, without `CureApp.Build(args)`, keeps working
 
 `cure upgrade` does not update NuGet or npm packages, or the `cure` tool itself.
 
+## Packages with a known security hole
+
+A published program carries its packages with it, and a native one its runtime as well. Updating the server
+does not repair them. So `cure publish` asks NuGet about every package, direct and indirect, and stops with
+exit code 8 when one has a published advisory, whatever its severity. `NuGetAudit` in the project file does
+not switch this off.
+
+To accept one on purpose, name the advisory in the project file:
+
+```xml
+<ItemGroup>
+  <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-5crp-9r3c-p9vr" />
+</ItemGroup>
+```
+
+The manifest lists it under `packageAudit.accepted`, and so does a `NU190x` code in `NoWarn`.
+
+Without a connection the publish goes on with a warning, and the manifest says `not-checked`. Two limits: a
+package source that has no list of advisories stays silent, and the program is only as safe as the list was on
+the day of the publish.
+
 ## Exit codes
 
 | Code | Meaning |
@@ -251,10 +273,11 @@ A program that builds its own host, without `CureApp.Build(args)`, keeps working
 | 1 | general failure |
 | 2 | wrong usage |
 | 3 | not compatible with NativeAOT; no new artifact |
-| 4 | target not supported from this host |
+| 4 | target not supported from this host, or the server's glibc is older than the program needs |
 | 5 | native toolchain missing |
 | 6 | build failed |
 | 7 | smoke failed or could not be run |
+| 8 | a package has a known security hole; no new artifact |
 
 These codes are stable and safe to use in CI scripts.
 

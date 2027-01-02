@@ -76,8 +76,19 @@ each system.
   "buildHost": "linux-x64",
   "abiAssumptions": [
     "libc: glibc (declared by the RID)",
-    "glibc >= 2.39 (measured: the build host's version; the native binary is bound to this version or newer)"
+    "glibc >= 2.34 (read from the files: Hello asks for it)"
   ],
+  "glibc": {
+    "required": "2.34",
+    "file": "Hello",
+    "functions": ["__libc_start_main", "dladdr", "…"],
+    "target": null,
+    "unreadable": []
+  },
+  "packageAudit": {
+    "status": "nothing-reported",
+    "accepted": []
+  },
   "externalAssumptions": [
     "OS facilities are still required: DNS, the TLS certificate store, time zone data (declared).",
     "OpenSSL (libssl) MUST be present on the target when the application uses cryptography, hashing, HTTPS, or TLS: ...",
@@ -116,6 +127,9 @@ each system.
 | `requestedDeploymentMode` vs `deploymentMode` | Is what was produced the same as what was asked for? |
 | `fallbackReason` | If not, why? `null` means there was no fallback |
 | `abiAssumptions` | What is assumed about the destination's OS and libc? |
+| `glibc.required` | Which glibc must the server have at least? Read from the files; `functions` says what asks for it |
+| `packageAudit.status` | `nothing-reported`: NuGet knows no security hole in the packages. `not-checked`: the list could not be fetched |
+| `packageAudit.accepted` | Which known holes does the project accept? |
 | `externalAssumptions` | What has to exist on the destination machine but is not part of the artifact? (libicu, OpenSSL) |
 | `nativeDependencies` | Native libraries found by `ldd`. Only for Linux targets built on Linux or WSL |
 | `nativeDependencyDiscovery` | `ldd` or `not-available`. Says whether the list above can be trusted to be complete |

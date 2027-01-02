@@ -48,13 +48,13 @@ cure publish --target linux-x64 --cross
 ```
 
 ```text
-warning: EXPERIMENTAL cross-OS NativeAOT: linking for linux-x64 with zig (Vezel.Zig.Toolsets.win-x64 0.17.1.1) through PublishAotCross 1.0.0, downloaded from NuGet for this publish only. Symbols are not stripped, and the glibc baseline is the toolchain's choice.
+warning: EXPERIMENTAL cross-OS NativeAOT: linking for linux-x64 with zig (Vezel.Zig.Toolsets.win-x64 0.17.1.1) through PublishAotCross 1.0.0, downloaded from NuGet for this publish only. The program carries no debug symbols and no separate symbol file.
 info: Restoring the cross-OS link toolchain from NuGet ...
 info: Publishing native-aot for linux-x64 ...
 
 Mode:        native-aot
-Main executable:       56.83 MB (59,592,624 B)
-Total publish output:  56.83 MB (59,592,906 B)  [4 files]
+Main executable:       12.42 MB (13,024,656 B)
+Total publish output:  12.42 MB (13,024,937 B)  [4 files]
 ```
 
 The .NET compiler still produces the code; only the last step, linking, is done by the zig toolchain,
@@ -69,8 +69,8 @@ cure smoke --publish-dir artifacts\publish\linux-x64\native-aot
 info: PASSED in a clean environment: wsl
 ```
 
-The price: the symbols cannot be stripped by this toolchain, so the file is about 57 MB where a build
-made on Linux is about 12.3 MB. Other targets (arm64, musl, macOS) and other hosts are still refused.
+The file is as small as one built on Linux. What you give up is the separate symbol file (`.dbg`). Other
+targets (arm64, musl, macOS) and other hosts are still refused.
 
 ## The first way out: self-contained for the other OS
 
@@ -229,9 +229,30 @@ A NativeAOT binary still depends on its operating system. The manifest records t
 - **libicu** must be present, unless you publish with `--invariant-globalization`. Without it the
   application stops at startup.
 - **OpenSSL (libssl)** must be present when the application uses cryptography, hashing, HTTPS, or TLS.
-- **glibc** at least as new as on the build machine.
+- **glibc**, at least the version in the report. Cure reads it from the program itself, and from the
+  libraries next to it.
 
 The first two are loaded at run time, so `ldd` does not show them. Cure states them in the publish
 report because it was caught by this itself.
+
+### Say which glibc the server has
+
+A program for Linux starts only when the server's glibc is new enough. Ask the server with
+`ldd --version`, and tell Cure:
+
+```powershell
+cure publish --target linux-x64 --cross --glibc 2.28
+```
+
+```text
+error: The program needs glibc 2.29, and the server has 2.28: it would not start there. Hello needs log, pow.
+  next step: use a server with a newer Linux, or replace the package that brings this file.
+```
+
+Exit code 4, and the earlier result in the publish folder is left alone. To state it once, put it in the
+project file: `<CureGlibc>2.36</CureGlibc>`. Debian 12 has glibc 2.36, Ubuntu 22.04 has 2.35.
+
+A program built **on** Linux can need the glibc of the build machine, or nearly so: on Ubuntu 24.04 one
+use of `%` on a `double` already asks for 2.38. Built on Windows with `--cross`, the same program asks for 2.29.
 
 Next: [When NativeAOT refuses](/tutorial/05-refusal).

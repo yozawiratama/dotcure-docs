@@ -167,6 +167,15 @@ The build stops, and says why, instead of producing a program without its front 
 | `CWB9003` | `npm run build` failed. A type error here usually means the C# changed and the page did not |
 | `CWB9004` | The build succeeded but `web/dist/index.html` is missing |
 
+## When the front end is built again
+
+`cure publish` always builds it. An ordinary Release build does so when a file in the front-end folder was
+added, changed, or removed, whatever the folder is called. Not watched: `dist`, `node_modules`, hidden folders,
+and C# files. When the front end lives in the project folder itself (`CureWebDir`), what the project leaves out
+with `DefaultItemExcludes` is not watched either; put folders the program writes to there.
+
+`node_modules` is installed once. After a change in `package-lock.json`, run `npm ci` yourself.
+
 ## How the files are served
 
 In a Release build every file of `web/dist` is inside the program. There is no `wwwroot` folder to

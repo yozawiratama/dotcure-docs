@@ -76,8 +76,19 @@ dipublish di masing-masing sistem.
   "buildHost": "linux-x64",
   "abiAssumptions": [
     "libc: glibc (declared by the RID)",
-    "glibc >= 2.39 (measured: the build host's version; the native binary is bound to this version or newer)"
+    "glibc >= 2.34 (read from the files: Hello asks for it)"
   ],
+  "glibc": {
+    "required": "2.34",
+    "file": "Hello",
+    "functions": ["__libc_start_main", "dladdr", "…"],
+    "target": null,
+    "unreadable": []
+  },
+  "packageAudit": {
+    "status": "nothing-reported",
+    "accepted": []
+  },
   "externalAssumptions": [
     "OS facilities are still required: DNS, the TLS certificate store, time zone data (declared).",
     "OpenSSL (libssl) MUST be present on the target when the application uses cryptography, hashing, HTTPS, or TLS: ...",
@@ -116,6 +127,9 @@ dipublish di masing-masing sistem.
 | `requestedDeploymentMode` vs `deploymentMode` | Apakah yang dihasilkan sama dengan yang diminta? |
 | `fallbackReason` | Kalau berbeda, kenapa? `null` berarti tidak ada fallback |
 | `abiAssumptions` | Apa yang diandaikan soal OS dan libc tujuan? |
+| `glibc.required` | glibc versi berapa yang minimal harus ada di server? Dibaca dari berkasnya; `functions` menyebut apa yang memintanya |
+| `packageAudit.status` | `nothing-reported`: NuGet tidak mengenal celah keamanan di paketnya. `not-checked`: daftarnya tidak bisa diambil |
+| `packageAudit.accepted` | Celah mana yang diterima proyek? |
 | `externalAssumptions` | Apa yang harus ada di mesin tujuan tetapi tidak ikut artefak? (libicu, OpenSSL) |
 | `nativeDependencies` | Pustaka native yang ditemukan `ldd`. Hanya untuk target Linux yang dibangun di Linux atau WSL |
 | `nativeDependencyDiscovery` | `ldd` atau `not-available`. Menyatakan apakah daftar di atas bisa dipercaya lengkap |

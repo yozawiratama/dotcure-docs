@@ -53,7 +53,7 @@ bukan mesin terpisah. Mesin yang sungguh terpisah belum pernah dipakai.
 
 - **NativeAOT lintas sistem operasi hanya satu arah, dan eksperimental.** `cure publish --cross` membangun
   `linux-x64` (glibc) di host Windows x64 dengan toolchain link zig. Binernya dijalankan di Ubuntu 24.04.
-  Simbolnya tidak bisa dipisahkan, jadi ukurannya sekitar 57 MB, bukan sekitar 12,3 MB (diukur sebelum `size` jadi bawaan). Pasangan lain,
+  Ukurannya sama kecilnya dengan build di Linux, tanpa berkas simbol terpisah. Pasangan lain,
   termasuk arm64, musl, dan macOS, tetap ditolak: bangun di OS tujuan.
 - **Biner native tetap bergantung pada OS tujuan**: libc, dan saat jalan libicu serta OpenSSL.
 - **Analyzer berbasis pola.** `CURE1003` dan `CURE2001` heuristik dan tidak mengikuti alur antar-metode.
@@ -145,7 +145,7 @@ Belum terbukti:
 
 | Apa | Keadaan |
 |---|---|
-| **`cure publish --cross`** | Belum dijalankan dengan front end. Build di Linux sendiri sudah dijalankan pada 23 Desember 2026, di WSL |
+| **`cure publish --cross`** | Dijalankan dengan front end Svelte pada 2 Januari 2027, di WSL (glibc 2.39). Bahwa ia menyala di server lebih lama disimpulkan dari versi yang diminta program; belum ada server lebih lama yang dicoba |
 | **Mesin tanpa .NET** | Program hanya dijalankan di mesin pembangun |
 | **Angular, Vue, framework lain** | Belum dicoba. Hanya templat Svelte dan React yang dibangun |
 | **Publikasi di balik reverse proxy, atau dengan lebih dari satu proses server** | Belum dicoba. Tiap proses hanya menjangkau pelanggannya sendiri |

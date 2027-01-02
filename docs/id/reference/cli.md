@@ -141,6 +141,7 @@ Lima sumbu yang terpisah. Opsi eksplisit menang atas `--profile`.
 | `--target <rid>` | **Wajib.** Contoh: `win-x64`, `linux-x64`, `linux-arm64`, `linux-musl-x64` |
 | `--allow-fallback self-contained` | Izinkan turun ke self-contained bila NativeAOT tidak mungkin. Tanpa opsi ini publish gagal |
 | `--cross` | NativeAOT untuk OS lain. Eksperimental: hanya `linux-x64` dari host Windows x64. Mengunduh toolchain link zig dari NuGet; berkas proyek tidak diubah |
+| `--glibc <versi>` | glibc di server, misalnya `2.36`. Program yang butuh versi lebih baru ditolak dengan kode keluar 4. Di berkas proyek: `<CureGlibc>2.36</CureGlibc>` |
 | `--ready-to-run` | Optimasi start untuk mode CoreCLR. Bukan untuk NativeAOT |
 | `--no-trim` | Self-contained: bawa seluruh .NET, untuk pustaka yang rusak bila di-trim. Trimming menyala bawaan |
 | `--no-compress` | Self-contained: jangan kompresi berkas tunggalnya |
@@ -247,6 +248,26 @@ Program yang membangun host-nya sendiri, tanpa `CureApp.Build(args)`, tetap beke
 
 `cure upgrade` tidak memperbarui paket NuGet atau npm, atau alat `cure` itu sendiri.
 
+## Paket dengan celah keamanan
+
+Program hasil publish membawa paketnya sendiri, dan program native juga membawa runtime-nya. Memperbarui
+server tidak memperbaikinya. Karena itu `cure publish` menanyakan setiap paket ke NuGet, langsung maupun tidak
+langsung, dan berhenti dengan kode keluar 8 bila ada yang punya advisory, apa pun tingkat keparahannya.
+`NuGetAudit` di berkas proyek tidak mematikannya.
+
+Untuk menerima satu celah dengan sengaja, sebutkan advisory-nya di berkas proyek:
+
+```xml
+<ItemGroup>
+  <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-5crp-9r3c-p9vr" />
+</ItemGroup>
+```
+
+Manifest mencatatnya di `packageAudit.accepted`, begitu juga kode `NU190x` di `NoWarn`.
+
+Tanpa koneksi, publish tetap jalan dengan peringatan dan manifest menulis `not-checked`. Dua batasnya: sumber
+paket yang tidak punya daftar advisory diam saja, dan program hanya seaman daftar pada hari publish itu.
+
 ## Kode keluar
 
 | Kode | Arti |
@@ -255,10 +276,11 @@ Program yang membangun host-nya sendiri, tanpa `CureApp.Build(args)`, tetap beke
 | 1 | gagal umum |
 | 2 | pemakaian salah |
 | 3 | tidak kompatibel NativeAOT; tidak ada artefak baru |
-| 4 | target tidak didukung dari host ini |
+| 4 | target tidak didukung dari host ini, atau glibc server lebih lama dari yang dibutuhkan program |
 | 5 | toolchain native tidak ada |
 | 6 | build gagal |
 | 7 | smoke gagal atau tidak bisa dijalankan |
+| 8 | ada paket dengan celah keamanan yang diketahui; tidak ada artefak baru |
 
 Kode ini stabil dan aman dipakai di skrip CI.
 

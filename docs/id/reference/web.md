@@ -168,6 +168,15 @@ Build berhenti, dan menyebut sebabnya, alih-alih menghasilkan program tanpa fron
 | `CWB9003` | `npm run build` gagal. Galat tipe di sini biasanya berarti C# berubah dan halamannya belum |
 | `CWB9004` | Build berhasil tetapi `web/dist/index.html` tidak ada |
 
+## Kapan front end dibangun ulang
+
+`cure publish` selalu membangunnya. Build Release biasa membangun ulang bila ada berkas di folder front end
+yang ditambah, diubah, atau dihapus, apa pun nama foldernya. Yang tidak diawasi: `dist`, `node_modules`, folder
+tersembunyi, dan berkas C#. Bila front end tinggal di folder proyek itu sendiri (`CureWebDir`), yang dikeluarkan
+proyek lewat `DefaultItemExcludes` juga tidak diawasi; masukkan ke sana folder yang ditulisi program.
+
+`node_modules` dipasang sekali. Setelah `package-lock.json` berubah, jalankan `npm ci` sendiri.
+
 ## Cara berkas disajikan
 
 Pada build Release setiap berkas `web/dist` ada di dalam program. Tidak ada folder `wwwroot` yang

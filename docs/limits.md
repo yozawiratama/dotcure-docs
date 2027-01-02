@@ -53,8 +53,7 @@ a separate machine. No truly separate machine has been used.
 
 - **NativeAOT crosses operating systems in one direction only, and experimentally.** `cure publish --cross`
   builds `linux-x64` (glibc) on a Windows x64 host with the zig link toolchain. The binary was run on
-  Ubuntu 24.04. Its symbols cannot be stripped, so it is about 57 MB instead of about 12.3 MB (measured before `size` became the default). Every other
-  pair, including arm64, musl and macOS, is still refused: build on the target OS.
+  Ubuntu 24.04. It is as small as a Linux build, without a separate symbol file. Every other pair, including arm64, musl and macOS, is still refused: build on the target OS.
 - **A native binary still depends on the destination OS**: libc, and at run time libicu and OpenSSL.
 - **The analyzers are pattern-based.** `CURE1003` and `CURE2001` are heuristics and do not follow flow
   across methods.
@@ -146,7 +145,7 @@ Not proven:
 
 | What | State |
 |---|---|
-| **`cure publish --cross`** | Not run with a front end. A build on Linux itself was run on 23 December 2026, in WSL |
+| **`cure publish --cross`** | Run with a Svelte front end on 2 January 2027, in WSL (glibc 2.39). That it starts on an older server follows from the versions the program asks for; no older server was tried |
 | **A machine without .NET** | The program ran on the build machine only |
 | **Angular, Vue, other frameworks** | Not tried. Only the Svelte and React templates were built |
 | **A publication behind a reverse proxy, or with more than one server process** | Not tried. Each process reaches only its own subscribers |

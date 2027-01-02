@@ -48,13 +48,13 @@ cure publish --target linux-x64 --cross
 ```
 
 ```text
-warning: EXPERIMENTAL cross-OS NativeAOT: linking for linux-x64 with zig (Vezel.Zig.Toolsets.win-x64 0.17.1.1) through PublishAotCross 1.0.0, downloaded from NuGet for this publish only. Symbols are not stripped, and the glibc baseline is the toolchain's choice.
+warning: EXPERIMENTAL cross-OS NativeAOT: linking for linux-x64 with zig (Vezel.Zig.Toolsets.win-x64 0.17.1.1) through PublishAotCross 1.0.0, downloaded from NuGet for this publish only. The program carries no debug symbols and no separate symbol file.
 info: Restoring the cross-OS link toolchain from NuGet ...
 info: Publishing native-aot for linux-x64 ...
 
 Mode:        native-aot
-Main executable:       56.83 MB (59,592,624 B)
-Total publish output:  56.83 MB (59,592,906 B)  [4 files]
+Main executable:       12.42 MB (13,024,656 B)
+Total publish output:  12.42 MB (13,024,937 B)  [4 files]
 ```
 
 Kodenya tetap dihasilkan compiler .NET; hanya langkah terakhir, yaitu link, yang dikerjakan toolchain
@@ -69,8 +69,8 @@ cure smoke --publish-dir artifacts\publish\linux-x64\native-aot
 info: PASSED in a clean environment: wsl
 ```
 
-Harganya: simbol tidak bisa dipisahkan oleh toolchain ini, jadi berkasnya sekitar 57 MB, sedangkan
-build yang dibuat di Linux sekitar 12,3 MB. Target lain (arm64, musl, macOS) dan host lain tetap ditolak.
+Ukurannya sama kecilnya dengan build di Linux. Yang hilang hanya berkas simbol terpisah (`.dbg`). Target
+lain (arm64, musl, macOS) dan host lain tetap ditolak.
 
 ## Jalan pertama: self-contained untuk OS lain
 
@@ -229,9 +229,30 @@ Biner NativeAOT tetap bergantung pada sistem operasinya. Manifest mencatatnya di
 - **libicu** wajib ada, kecuali kamu publish dengan `--invariant-globalization`. Tanpa itu aplikasi
   berhenti saat start.
 - **OpenSSL (libssl)** wajib ada bila aplikasi memakai kriptografi, hash, HTTPS, atau TLS.
-- **glibc** minimal setara versi mesin pembangun.
+- **glibc**, minimal versi yang tertulis di laporan. Cure membacanya dari programnya sendiri dan dari
+  pustaka di sampingnya.
 
 Dua yang pertama dimuat saat aplikasi jalan, jadi tidak terlihat oleh `ldd`. Cure menyatakannya di
 laporan publish karena pernah terjebak sendiri di sini.
+
+### Sebutkan glibc yang ada di server
+
+Program Linux hanya menyala bila glibc server cukup baru. Tanyakan ke server dengan `ldd --version`,
+lalu beri tahu Cure:
+
+```powershell
+cure publish --target linux-x64 --cross --glibc 2.28
+```
+
+```text
+error: The program needs glibc 2.29, and the server has 2.28: it would not start there. Hello needs log, pow.
+  next step: use a server with a newer Linux, or replace the package that brings this file.
+```
+
+Kode keluar 4, dan hasil sebelumnya di folder publish tidak disentuh. Supaya cukup sekali, tulis di berkas
+proyek: `<CureGlibc>2.36</CureGlibc>`. Debian 12 punya glibc 2.36, Ubuntu 22.04 punya 2.35.
+
+Program yang dibangun **di** Linux bisa butuh glibc setara mesin pembangunnya, atau hampir: di Ubuntu 24.04,
+satu `%` pada `double` saja sudah meminta 2.38. Dibangun di Windows dengan `--cross`, program yang sama meminta 2.29.
 
 Lanjut: [Saat NativeAOT menolak](/id/tutorial/05-refusal).
