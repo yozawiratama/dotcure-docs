@@ -99,7 +99,7 @@ each system.
   "fallbackReason": null,
   "requiresInstalledDotnetRuntime": false,
   "nativeAot": true,
-  "nativeDependencyDiscovery": "ldd",
+  "nativeDependencyDiscovery": "elf",
   "nativeDependencies": [
     "ld-linux-x86-64.so.2",
     "libc.so.6",
@@ -131,8 +131,8 @@ each system.
 | `packageAudit.status` | `nothing-reported`: NuGet knows no security hole in the packages. `not-checked`: the list could not be fetched |
 | `packageAudit.accepted` | Which known holes does the project accept? |
 | `externalAssumptions` | What has to exist on the destination machine but is not part of the artifact? (libicu, OpenSSL) |
-| `nativeDependencies` | Native libraries found by `ldd`. Only for Linux targets built on Linux or WSL |
-| `nativeDependencyDiscovery` | `ldd` or `not-available`. Says whether the list above can be trusted to be complete |
+| `nativeDependencies` | Native libraries the program asks for by name, read from the program itself. Only for Linux targets |
+| `nativeDependencyDiscovery` | `elf`: read from the program. `not-available`: not known. Libraries loaded while the program runs are under `externalAssumptions` |
 | `cleanEnvironmentTest.status` | Has this been proven to run without .NET? |
 | `artifacts[].sha256` | Is the file that reached the server the same one that was built? |
 

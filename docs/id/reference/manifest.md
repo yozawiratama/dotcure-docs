@@ -99,7 +99,7 @@ dipublish di masing-masing sistem.
   "fallbackReason": null,
   "requiresInstalledDotnetRuntime": false,
   "nativeAot": true,
-  "nativeDependencyDiscovery": "ldd",
+  "nativeDependencyDiscovery": "elf",
   "nativeDependencies": [
     "ld-linux-x86-64.so.2",
     "libc.so.6",
@@ -131,8 +131,8 @@ dipublish di masing-masing sistem.
 | `packageAudit.status` | `nothing-reported`: NuGet tidak mengenal celah keamanan di paketnya. `not-checked`: daftarnya tidak bisa diambil |
 | `packageAudit.accepted` | Celah mana yang diterima proyek? |
 | `externalAssumptions` | Apa yang harus ada di mesin tujuan tetapi tidak ikut artefak? (libicu, OpenSSL) |
-| `nativeDependencies` | Pustaka native yang ditemukan `ldd`. Hanya untuk target Linux yang dibangun di Linux atau WSL |
-| `nativeDependencyDiscovery` | `ldd` atau `not-available`. Menyatakan apakah daftar di atas bisa dipercaya lengkap |
+| `nativeDependencies` | Pustaka native yang diminta program, dibaca dari programnya sendiri. Hanya untuk target Linux |
+| `nativeDependencyDiscovery` | `elf`: dibaca dari program. `not-available`: tidak diketahui. Pustaka yang dimuat saat program berjalan ada di `externalAssumptions` |
 | `cleanEnvironmentTest.status` | Sudahkah ini terbukti jalan tanpa .NET? |
 | `artifacts[].sha256` | Apakah berkas yang sampai di server sama dengan yang dibangun? |
 
